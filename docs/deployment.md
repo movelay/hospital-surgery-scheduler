@@ -45,12 +45,38 @@ MySQL 不映射到宿主机。页面在 `http://<服务器>:8088/`。Swagger 在
 4. 在 `frontend` 执行 `npm ci && npm run build`。
 5. 把 `frontend/dist` 放到 `/var/www/cardiology-bed`，使用 `deploy/nginx.conf`。
 
-## Windows 不使用 Docker
+## Windows 11
+
+仓库里有两套启动方式。在资源管理器里只双击 `.bat`。`start.sh` 和 `start-server.command` 是 Linux / macOS 脚本，不能交给 cmd。
+
+### 手术排班（仓库根目录，双击即可）
+
+1. 安装 Node.js，安装时保留 npm，并重新打开资源管理器。
+2. 进入仓库目录（例如 `D:\...\chungwei`），双击 `start.bat`。
+3. 脚本会进入该目录，缺少 `.env` 时从 `.env.example` 复制，按需执行 `npm install` 和前端构建，然后启动服务。
+4. 服务监听 `0.0.0.0`。窗口先打印本机 `http://127.0.0.1:端口` 和每一块网卡的 `http://内网IP:端口`，默认端口 3000，以 `.env` 里的 `PORT` 为准。
+5. 保持这个黑色窗口打开。停止时双击同目录的 `stop.bat`，或在启动窗口按 Ctrl+C。
+
+`start.bat` 和 `stop.bat` 使用 CRLF，并带 UTF-8 BOM，避免 cmd 把 Unix 换行吃掉后报出 `neg`、`node_modules`、`npm`、`if` 这类残句，也避免中文变成乱码命令。
+
+更新已有目录时，在该目录打开 cmd：
+
+```bat
+git fetch origin
+git checkout cursor/cardiology-bed-reservation-6ff8
+git pull origin cursor/cardiology-bed-reservation-6ff8
+```
+
+拉下来之后再双击新的 `start.bat`。若窗口仍出现残句，确认打开的是这次提交里的文件，而不是旧副本。
+
+### 心血管内科床位预约（需要数据库）
 
 1. 安装 MySQL 8、JDK 21、Maven 和 Node.js 22。
-2. 用 `gen-env.ps1` 生成 `deploy/.env`，补上 `ADMIN_PASSWORD` 和 `DB_URL`。
-3. 在 PowerShell 中执行 `deploy/windows-start.ps1`。
-4. 在 `frontend` 执行 `npm ci` 和 `npm run build`，用 Nginx for Windows 加载 `deploy/nginx.conf`。
+2. 在 `deploy` 目录用 PowerShell 执行 `.\gen-env.ps1`，再填写 `ADMIN_PASSWORD` 和 `DB_URL`。
+3. 执行 `deploy\windows-start.ps1` 启动后端。
+4. 在 `frontend` 执行 `npm ci` 和 `npm run build`，用 Nginx for Windows 加载 `deploy\nginx.conf`。
+
+床位系统不要用根目录的 `start.bat` 启动。那份脚本只启动手术排班。
 
 ## 开发机
 

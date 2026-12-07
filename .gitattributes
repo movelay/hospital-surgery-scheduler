@@ -1,0 +1,3 @@
+# Keep double-click batch files as CRLF bytes. Do not renormalize to LF.
+start.bat -text linguist-language=Batchfile
+stop.bat -text linguist-language=Batchfile
