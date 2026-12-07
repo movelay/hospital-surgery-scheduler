@@ -1,3 +1,23 @@
+# 仓库说明
+
+本仓库包含两套互不覆盖的系统。
+
+## 心血管内科住院床位预约
+
+宝鸡市中心医院港务区院区心血管内科住院床位预约管理系统位于 `backend/`、`frontend/`、`deploy/`。文档：
+
+- 规划：`PROJECT_PLAN.md`、`PROGRESS.md`、`DECISIONS.md`
+- 架构与数据：`docs/architecture.md`、`docs/er.md`
+- 手册：`docs/user-manual.md`、`docs/admin-manual.md`、`docs/backup-restore.md`
+- 部署与安全：`docs/deployment.md`、`docs/security-checklist.md`
+- 测试：`docs/test-report.md`
+
+本地启动前设置数据库和密钥环境变量，管理员账号只来自 `ADMIN_USERNAME` 与 `ADMIN_PASSWORD`。生成密钥见 `deploy/gen-env.sh`。Docker 在 `deploy` 目录执行 `docker compose --env-file .env up -d --build`，页面端口默认 8088。详细步骤见 `docs/deployment.md`。
+
+下面保留原手术排班系统说明。
+
+---
+
 # 医院手术排班管理系统
 
 一个面向医院科室的手术排班管理系统，支持 Web 浏览器、桌面应用（Electron）和手机端（PWA）多平台使用。

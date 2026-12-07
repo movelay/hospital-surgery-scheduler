@@ -1,6 +1,11 @@
 node_modules/
 client/node_modules/
 client/build/
+frontend/node_modules/
+frontend/dist/
+backend/target/
+deploy/.env
+data/
 dist/
 dist-server/
 *.db
