@@ -1,24 +1,31 @@
 ﻿@echo off
-setlocal EnableExtensions
 cd /d "%~dp0"
 chcp 65001 >nul
-
-set "PORT=3000"
-if exist ".env" (
-  for /f "usebackq eol=# tokens=1,* delims==" %%A in (".env") do (
-    if /i "%%A"=="PORT" set "PORT=%%B"
+echo 正在停止心血管内科床位预约
+echo 页面端口 5173，接口端口 8080
+if exist "%~dp0data\bed-web.pid" (
+  for /f "usebackq" %%P in ("%~dp0data\bed-web.pid") do (
+    echo 结束页面进程 %%P
+    taskkill /PID %%P /T /F
   )
+  del "%~dp0data\bed-web.pid"
 )
-for /f "tokens=* delims= " %%P in ("%PORT%") do set "PORT=%%P"
-
-echo 正在停止监听 %PORT% 端口的进程...
-set "STOPPED="
-for /f "tokens=5" %%P in ('netstat -ano ^| findstr /r /c:":%PORT%[^0-9].*LISTENING"') do (
-  echo 结束进程 %%P
-  taskkill /PID %%P /F
-  set "STOPPED=1"
+if exist "%~dp0data\bed-api.pid" (
+  for /f "usebackq" %%P in ("%~dp0data\bed-api.pid") do (
+    echo 结束接口进程 %%P
+    taskkill /PID %%P /T /F
+  )
+  del "%~dp0data\bed-api.pid"
 )
-if not defined STOPPED echo 没有发现正在监听 %PORT% 的进程。
-echo 完成。
+call :killport 5173
+call :killport 8080
+echo 已停止页面 5173 和接口 8080。
 pause
+exit /b 0
+
+:killport
+for /f "tokens=5" %%P in ('netstat -ano ^| findstr /r /c:":%~1[^0-9].*LISTENING"') do (
+  echo 结束监听 %~1 的进程 %%P
+  taskkill /PID %%P /F
+)
 exit /b 0
