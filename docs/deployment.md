@@ -47,6 +47,8 @@ MySQL 不映射到宿主机。页面在 `http://<服务器>:8088/`。Swagger 在
 
 ## Windows 11
 
+信息科在 Windows 11 上的安装、建库、防火墙和双击启动步骤见 [Windows 11 部署说明](windows-deploy.md)。
+
 在资源管理器里双击仓库根目录的 `start.bat`，启动的是心血管内科住院床位预约：后端接口和前端页面各开一个窗口。这次双击只监听 5173 和 8080。`start.sh` 和 `start-server.command` 是 Linux / macOS 脚本，不能交给 cmd。
 
 先装好这些软件，并让 MySQL 8 已在本机运行：
