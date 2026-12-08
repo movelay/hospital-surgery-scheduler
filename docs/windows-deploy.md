@@ -21,24 +21,14 @@ Windows 11 上需要这四样，并且都能在新打开的 cmd 里执行：
 
 ## 2. 安装包位置
 
-四份 Windows 安装包已经放在准备用的 Mac 上，不要改到公网临时下载别的版本：
+四份 Windows 安装包已经放在准备用的 Mac 上，路径是 `/Users/a123/Documents/chungwei/windows-installers`。把下面四个文件原样拷到 Windows 服务器，例如 `D:\installers`，文件名保持不变。
 
-`/Users/a123/Documents/chungwei/windows-installers`
-
-在那台 Mac 上打开终端，执行：
-
-```bash
-ls -1 /Users/a123/Documents/chungwei/windows-installers
-```
-
-该目录里的四个文件分别是：
-
-1. JDK 21 的 Windows x64 安装包（文件名中含 `jdk` 和 `21`）
-2. Apache Maven 的二进制压缩包（文件名中含 `maven`，扩展名为 `.zip`）
-3. Node.js 22 的 Windows x64 安装包（文件名中含 `node` 和 `22`）
-4. MySQL 8 的 Windows 安装包（文件名中含 `mysql` 和 `8`）
-
-把这四个文件原样拷到 Windows 服务器，例如 `D:\installers`，文件名保持不变。安装时对上表中的用途，不要装成 32 位或别的大版本。
+| 文件名 | 用途 |
+| --- | --- |
+| `OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.msi` | Temurin JDK 21.0.13 |
+| `apache-maven-3.9.16-bin.zip` | Apache Maven 3.9.16 |
+| `node-v22.23.5-x64.msi` | Node.js 22.23.5 |
+| `mysql-8.4.13-winx64.zip` | MySQL 8.4.13 |
 
 ## 3. 安装并配置 PATH
 
@@ -46,7 +36,7 @@ ls -1 /Users/a123/Documents/chungwei/windows-installers
 
 ### JDK 21
 
-运行 JDK 安装包，安装完成。打开新的 cmd：
+运行 `OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.msi`，安装 Temurin JDK 21.0.13。打开新的 cmd：
 
 ```bat
 java -version
@@ -54,13 +44,13 @@ java -version
 
 输出里需要有 `21`。若提示找不到 `java`，在「系统属性 → 高级 → 环境变量」中：
 
-1. 新建系统变量 `JAVA_HOME`，值为 JDK 安装目录，例如 `C:\Program Files\Java\jdk-21`。
+1. 新建系统变量 `JAVA_HOME`，值为 JDK 安装目录，例如 `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.1-hotspot`。
 2. 在系统变量 `Path` 中增加 `%JAVA_HOME%\bin`。
 3. 确定后重新打开 cmd，再执行 `java -version`。
 
 ### Maven
 
-把 Maven 的 zip 解压到固定目录，例如 `C:\Tools\apache-maven`。不要放在会随用户配置文件搬家的临时目录。在系统变量 `Path` 中增加该目录下的 `bin`，例如 `C:\Tools\apache-maven\bin`。
+把 `apache-maven-3.9.16-bin.zip` 解压到固定目录，例如 `C:\Tools`。解压后的目录是 `C:\Tools\apache-maven-3.9.16`。在系统变量 `Path` 中增加 `C:\Tools\apache-maven-3.9.16\bin`。
 
 新开 cmd：
 
@@ -72,27 +62,47 @@ mvn -version
 
 ### Node.js 22
 
-运行 Node.js 安装包。安装向导里保留 npm，并勾选加入 PATH。装完后新开 cmd：
+运行 `node-v22.23.5-x64.msi`。安装向导里保留 npm，并勾选加入 PATH。装完后新开 cmd：
 
 ```bat
 node -v
 npm -v
 ```
 
-`node -v` 以 `v22` 开头。
+`node -v` 显示 `v22.23.5`。
 
-### MySQL 8
+### MySQL 8.4
 
-运行 MySQL 安装包，安装 MySQL Server 8。安装时：
+`mysql-8.4.13-winx64.zip` 是压缩包，解压到 `C:\mysql-8.4.13-winx64`。在该目录新建 `my.ini`：
 
-- 端口保持 `3306`
-- 只允许本机连接。安装程序若询问网络访问，选择本机
-- 为 root 设置信息科自己保管的口令。这个口令不要写进 `deploy\.env`，也不要交给业务程序
-- 把 MySQL 设为 Windows 服务，并随系统启动
+```ini
+[mysqld]
+basedir=C:/mysql-8.4.13-winx64
+datadir=C:/mysql-8.4.13-winx64/data
+port=3306
+bind-address=127.0.0.1
+character-set-server=utf8mb4
+collation-server=utf8mb4_unicode_ci
+default-time-zone=+08:00
+log_bin_trust_function_creators=1
+```
 
-装完后在「服务」里确认 MySQL 服务的状态是「正在运行」。服务名通常是 `MySQL80`。
+用管理员 cmd 初始化数据目录并注册服务。初始化时生成的临时 root 口令写在 `data` 目录的 `.err` 日志里，由信息科保管，不要写进 `deploy\.env`。
 
-在系统变量 `Path` 中加入 MySQL 的 `bin`，例如 `C:\Program Files\MySQL\MySQL Server 8.0\bin`，以便后面用 `mysql` 客户端建库。新开 cmd 后执行 `mysql --version`，能看到 8.0 即可。
+```bat
+cd /d C:\mysql-8.4.13-winx64\bin
+mysqld --defaults-file=C:\mysql-8.4.13-winx64\my.ini --initialize --console
+mysqld --install MySQL84 --defaults-file=C:\mysql-8.4.13-winx64\my.ini
+net start MySQL84
+```
+
+在「服务」里确认 `MySQL84` 正在运行。在系统变量 `Path` 中加入 `C:\mysql-8.4.13-winx64\bin`。新开 cmd 后执行 `mysql --version`，能看到 `8.4.13`。
+
+用临时口令登录后，立刻改成信息科自己保管的 root 口令：
+
+```sql
+ALTER USER 'root'@'localhost' IDENTIFIED BY '信息科设置的 root 口令';
+```
 
 ## 4. 配置 MySQL
 
@@ -114,19 +124,7 @@ SET PERSIST log_bin_trust_function_creators = 1;
 
 `default_time_zone=+08:00` 让库内时间按北京时间解释。`log_bin_trust_function_creators=1` 在开启 binlog 时必须设置，否则第一次启动无法创建审计触发器，后端窗口会报 Flyway 失败。
 
-服务器配置文件 `my.ini` 中建议同时写上，避免重启后丢失。`my.ini` 一般在 `C:\ProgramData\MySQL\MySQL Server 8.0\my.ini`：
-
-```ini
-[mysqld]
-character-set-server=utf8mb4
-collation-server=utf8mb4_unicode_ci
-default-time-zone=+08:00
-log_bin_trust_function_creators=1
-bind-address=127.0.0.1
-port=3306
-```
-
-改完 `my.ini` 后，在「服务」里重新启动 MySQL80。
+上一节的 `C:\mysql-8.4.13-winx64\my.ini` 已经写了时区、字符集和 `log_bin_trust_function_creators`。若之后改过该文件，在「服务」里重新启动 `MySQL84`。
 
 `bind-address=127.0.0.1` 表示数据库只给这台 Windows 本机使用。业务账号在下一节创建，要等 `deploy\.env` 生成之后，使用文件里的口令。
 
@@ -272,7 +270,7 @@ http://192.168.1.20:5173
 | 未找到 Node.js 或未找到 npm | 安装 Node.js 22，保留 npm，确认 Path 后重新打开资源管理器 |
 | 未找到 Maven，且后端 jar 不存在 | 安装 Maven 并加入 Path。若 jar 已经构建过，则不再需要当场调用 Maven |
 | 未找到 PowerShell | 使用 Windows 11 自带的 Windows PowerShell |
-| 后端窗口报数据库连接失败，或健康检查不是 `database: UP` | 确认 MySQL80 正在运行，库 `cardiology_bed` 已建好，`bed_app` 的口令与 `deploy\.env` 的 `DB_PASSWORD` 一致 |
+| 后端窗口报数据库连接失败，或健康检查不是 `database: UP` | 确认 MySQL84 正在运行，库 `cardiology_bed` 已建好，`bed_app` 的口令与 `deploy\.env` 的 `DB_PASSWORD` 一致 |
 | 后端窗口报触发器或 Flyway 失败 | 确认已执行 `SET PERSIST log_bin_trust_function_creators = 1`，并且 `default_time_zone` 为 `+08:00`，然后重启 MySQL 服务后再双击 `start.bat` |
 
 ### 端口已被占用
