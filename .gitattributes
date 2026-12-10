@@ -1,5 +1,6 @@
 # Keep double-click batch files as CRLF bytes. Do not renormalize to LF.
 start.bat -text linguist-language=Batchfile
 stop.bat -text linguist-language=Batchfile
+deploy/gen-env.ps1 -text linguist-language=PowerShell
 deploy/prepare-windows-env.ps1 -text linguist-language=PowerShell
 deploy/launch-windows.ps1 -text linguist-language=PowerShell
