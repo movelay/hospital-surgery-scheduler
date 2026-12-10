@@ -1,0 +1,21 @@
+# 仅连接本机测试库，密钥与口令都是测试夹具，不能用于生产。
+server:
+  port: 0
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/cardiology_bed_test?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&connectionTimeZone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: bed_test
+    password: BedTest_local_2026
+  flyway:
+    clean-disabled: true
+app:
+  swagger-enabled: true
+  jwt-secret: test-jwt-secret-key-32bytes-min!!
+  field-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+  hash-key: test-hash-key-not-production
+  backup-key: ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=
+  backup-dir: target/test-backups
+  cors-origins: http://localhost:5173
+  admin-username: ""
+  admin-password: ""
+  scheduling-enabled: false

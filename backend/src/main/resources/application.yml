@@ -1,0 +1,58 @@
+server:
+  address: ${SERVER_ADDRESS:0.0.0.0}
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+spring:
+  application:
+    name: cardiology-bed
+  jackson:
+    time-zone: Asia/Shanghai
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-init-sql: SET time_zone = '+08:00'
+  flyway:
+    enabled: true
+    encoding: UTF-8
+    locations: classpath:db/migration
+    clean-disabled: true
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+springdoc:
+  api-docs:
+    enabled: ${APP_SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${APP_SWAGGER_ENABLED:true}
+    path: /swagger-ui.html
+app:
+  swagger-enabled: ${APP_SWAGGER_ENABLED:true}
+  jwt-secret: ${JWT_SECRET}
+  field-key: ${FIELD_KEY}
+  hash-key: ${HASH_KEY}
+  backup-key: ${BACKUP_KEY}
+  backup-dir: ${BACKUP_DIR:./data/backups}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  admin-username: ${ADMIN_USERNAME:}
+  admin-password: ${ADMIN_PASSWORD:}
+  scheduling-enabled: ${APP_SCHEDULING_ENABLED:true}
+  demo-enabled: ${DEMO_ENABLED:false}
+  zone: Asia/Shanghai
